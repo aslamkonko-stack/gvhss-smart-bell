@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GVHSS Meppayur — Bell History</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="top-glass melt-box">
+        <div>
+            <h2>GVHSS MEPPAYUR — BELL HISTORY</h2>
+            <p>Bell Ring Log • Automated &amp; Test Events</p>
+        </div>
+        <nav class="top-nav">
+            <a href="dashboard.html">Timetable</a>
+            <a href="history.html" class="active">History</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dash-wrap">
+        <section class="board-card melt-box melt-1">
+            <div class="board-top">
+                <div class="board-title-wrap">
+                    <h3>Bell History Log</h3>
+                    <span class="mode-pill">Records</span>
+                </div>
+                <div class="board-btns">
+                    <button type="button" id="addLogBtn" class="btn-soft btn-save">Add Test Bell</button>
+                    <button type="button" id="clearLogBtn" class="btn-soft">Clear History</button>
+                </div>
+            </div>
+
+            <div class="grid-scroll">
+                <table class="bell-grid">
+                    <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>TIME</th>
+                            <th>EVENT</th>
+                            <th>BELL TYPE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const DEFAULT_BG = "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80";
+        const savedBg = localStorage.getItem("gvhss_bg_photo_v2");
+        document.documentElement.style.setProperty("--bg-photo", `url("${(savedBg && savedBg.trim()) ? savedBg.trim() : DEFAULT_BG}")`);
+
+        const LOG_KEY = "gvhss_bell_logs_v2";
+        const defaultLogs = [
+            { date: "12/12/2026", time: "08:40:00 AM", event: "P1 Start", kind: "LONG BELL", status: "Completed" },
+            { date: "12/12/2026", time: "10:40:00 AM", event: "Morning Break", kind: "NORMAL BELL", status: "Completed" },
+            { date: "12/12/2026", time: "12:55:00 PM", event: "Lunch Break", kind: "LONG BELL", status: "Completed" }
+        ];
+
+        const logBody = document.getElementById("logBody");
+        const addLogBtn = document.getElementById("addLogBtn");
+        const clearLogBtn = document.getElementById("clearLogBtn");
+
+        function getLogs() {
+            const raw = localStorage.getItem(LOG_KEY);
+            return raw ? JSON.parse(raw) : defaultLogs;
+        }
+
+        function saveLogs(list) {
+            localStorage.setItem(LOG_KEY, JSON.stringify(list));
+        }
+
+        function renderLogs() {
+            const list = getLogs();
+            logBody.innerHTML = "";
+            list.forEach((row) => {
+                const isLong = row.kind === "LONG BELL";
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><span class="time-box">${row.date}</span></td>
+                    <td><span class="time-box">${row.time}</span></td>
+                    <td><span class="day-badge">${row.event}</span></td>
+                    <td><span class="bell-kind ${isLong ? "long" : "normal"}">${row.kind}</span></td>
+                    <td><span class="time-box">${row.status}</span></td>
+                `;
+                logBody.appendChild(tr);
+            });
+        }
+
+        addLogBtn.addEventListener("click", () => {
+            const now = new Date();
+            const list = getLogs();
+            list.unshift({
+                date: now.toLocaleDateString("en-IN"),
+                time: now.toLocaleTimeString("en-IN"),
+                event: "Manual Bell Test",
+                kind: "NORMAL BELL",
+                status: "Completed"
+            });
+            saveLogs(list);
+            renderLogs();
+        });
+
+        clearLogBtn.addEventListener("click", () => {
+            localStorage.removeItem(LOG_KEY);
+            renderLogs();
+        });
+
+        renderLogs();
+    </script>
+</body>
+</html>

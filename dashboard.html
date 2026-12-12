@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GVHSS Meppayur — Bell Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="top-glass melt-box">
+        <div>
+            <h2>GVHSS MEPPAYUR — SMART BELL</h2>
+            <p>Common Bell Schedule • Editable Time Table</p>
+        </div>
+        <nav class="top-nav">
+            <a href="dashboard.html" class="active">Timetable</a>
+            <a href="history.html">History</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </header>
+
+    <main class="dash-wrap">
+        <section class="status-row melt-box melt-1">
+            <div class="clock-panel">
+                <div class="clock-tag">LIVE CLOCK</div>
+                <div id="liveTime" class="clock-now">--:--:--</div>
+                <div id="liveDate" class="clock-day">Loading...</div>
+            </div>
+
+            <div class="bg-bar">
+                <p>Common schedule for all students with separate Friday timing. Long bells set on P1 Start, Lunch Break &amp; Day End.</p>
+                <button type="button" id="bgBtn" class="btn-soft">Change Background</button>
+            </div>
+        </section>
+
+        <section class="board-card melt-box melt-2">
+            <div class="board-top">
+                <div class="board-title-wrap">
+                    <h3>Common Bell Time Table</h3>
+                    <span id="modeBadge" class="mode-pill">View Mode</span>
+                </div>
+                <div class="board-btns">
+                    <button type="button" id="editBtn" class="btn-soft">Edit Times</button>
+                    <button type="button" id="saveBtn" class="btn-soft btn-save" style="display:none;">Save Changes</button>
+                    <button type="button" id="resetBtn" class="btn-soft">Reset Default</button>
+                </div>
+            </div>
+
+            <div class="grid-scroll">
+                <table class="bell-grid">
+                    <thead>
+                        <tr>
+                            <th>DAY</th>
+                            <th>P1 (LONG START)</th>
+                            <th>P2</th>
+                            <th>BREAK</th>
+                            <th>P3</th>
+                            <th>P4</th>
+                            <th>LUNCH (LONG)</th>
+                            <th>P5</th>
+                            <th>P6</th>
+                            <th>P7 (LONG END)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gridBody"></tbody>
+                </table>
+            </div>
+
+            <div class="campus-note">
+                <strong>GVHSS Meppayur • Kozhikode, Kerala</strong>
+                <p>
+                    Established in 1957 in Meppayur, Kozhikode district, Kerala, GVHSS Meppayur is a government school under the Department of General Education offering academics and vocational education with a disciplined, welcoming campus schedule.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const DEFAULT_BG = "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80";
+        const BG_KEY = "gvhss_bg_photo_v2";
+
+        function setBgPhoto(url) {
+            const finalUrl = (url && url.trim()) ? url.trim() : DEFAULT_BG;
+            document.documentElement.style.setProperty("--bg-photo", `url("${finalUrl}")`);
+        }
+
+        setBgPhoto(localStorage.getItem(BG_KEY));
+
+        document.getElementById("bgBtn").addEventListener("click", () => {
+            const current = localStorage.getItem(BG_KEY) || DEFAULT_BG;
+            const next = prompt("Enter image URL or local photo file (e.g. campus.jpg):", current);
+            if (next !== null) {
+                if (next.trim() === "") {
+                    localStorage.removeItem(BG_KEY);
+                    setBgPhoto(DEFAULT_BG);
+                } else {
+                    localStorage.setItem(BG_KEY, next.trim());
+                    setBgPhoto(next.trim());
+                }
+            }
+        });
+
+        const defaultSchedule = [
+            {
+                day: "MONDAY",
+                slots: [
+                    { time: "08:40 - 09:40", kind: "LONG BELL" },
+                    { time: "09:40 - 10:40", kind: "NORMAL BELL" },
+                    { time: "10:40 - 10:55", kind: "NORMAL BELL" },
+                    { time: "10:55 - 11:55", kind: "NORMAL BELL" },
+                    { time: "11:55 - 12:55", kind: "NORMAL BELL" },
+                    { time: "12:55 - 01:45", kind: "LONG BELL" },
+                    { time: "01:45 - 02:40", kind: "NORMAL BELL" },
+                    { time: "02:40 - 03:35", kind: "NORMAL BELL" },
+                    { time: "03:45 - 04:40", kind: "LONG BELL" }
+                ]
+            },
+            {
+                day: "TUESDAY",
+                slots: [
+                    { time: "08:40 - 09:40", kind: "LONG BELL" },
+                    { time: "09:40 - 10:40", kind: "NORMAL BELL" },
+                    { time: "10:40 - 10:55", kind: "NORMAL BELL" },
+                    { time: "10:55 - 11:55", kind: "NORMAL BELL" },
+                    { time: "11:55 - 12:55", kind: "NORMAL BELL" },
+                    { time: "12:55 - 01:45", kind: "LONG BELL" },
+                    { time: "01:45 - 02:40", kind: "NORMAL BELL" },
+                    { time: "02:40 - 03:35", kind: "NORMAL BELL" },
+                    { time: "03:45 - 04:40", kind: "LONG BELL" }
+                ]
+            },
+            {
+                day: "WEDNESDAY",
+                slots: [
+                    { time: "08:40 - 09:40", kind: "LONG BELL" },
+                    { time: "09:40 - 10:40", kind: "NORMAL BELL" },
+                    { time: "10:40 - 10:55", kind: "NORMAL BELL" },
+                    { time: "10:55 - 11:55", kind: "NORMAL BELL" },
+                    { time: "11:55 - 12:55", kind: "NORMAL BELL" },
+                    { time: "12:55 - 01:45", kind: "LONG BELL" },
+                    { time: "01:45 - 02:40", kind: "NORMAL BELL" },
+                    { time: "02:40 - 03:35", kind: "NORMAL BELL" },
+                    { time: "03:45 - 04:40", kind: "LONG BELL" }
+                ]
+            },
+            {
+                day: "THURSDAY",
+                slots: [
+                    { time: "08:40 - 09:40", kind: "LONG BELL" },
+                    { time: "09:40 - 10:40", kind: "NORMAL BELL" },
+                    { time: "10:40 - 10:55", kind: "NORMAL BELL" },
+                    { time: "10:55 - 11:55", kind: "NORMAL BELL" },
+                    { time: "11:55 - 12:55", kind: "NORMAL BELL" },
+                    { time: "12:55 - 01:45", kind: "LONG BELL" },
+                    { time: "01:45 - 02:40", kind: "NORMAL BELL" },
+                    { time: "02:40 - 03:35", kind: "NORMAL BELL" },
+                    { time: "03:45 - 04:40", kind: "LONG BELL" }
+                ]
+            },
+            {
+                day: "FRIDAY",
+                slots: [
+                    { time: "08:40 - 09:35", kind: "LONG BELL" },
+                    { time: "09:35 - 10:30", kind: "NORMAL BELL" },
+                    { time: "10:30 - 10:45", kind: "NORMAL BELL" },
+                    { time: "10:45 - 11:40", kind: "NORMAL BELL" },
+                    { time: "11:40 - 12:35", kind: "NORMAL BELL" },
+                    { time: "12:35 - 02:00", kind: "LONG BELL" },
+                    { time: "02:00 - 02:50", kind: "NORMAL BELL" },
+                    { time: "02:50 - 03:40", kind: "NORMAL BELL" },
+                    { time: "03:45 - 04:30", kind: "LONG BELL" }
+                ]
+            }
+        ];
+
+        const DATA_KEY = "gvhss_bell_grid_v2";
+        const gridBody = document.getElementById("gridBody");
+        const editBtn = document.getElementById("editBtn");
+        const saveBtn = document.getElementById("saveBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const modeBadge = document.getElementById("modeBadge");
+
+        function readData() {
+            const raw = localStorage.getItem(DATA_KEY);
+            return raw ? JSON.parse(raw) : defaultSchedule;
+        }
+
+        function drawGrid(canEdit = false) {
+            const rows = readData();
+            gridBody.innerHTML = "";
+
+            rows.forEach((item, rIndex) => {
+                const tr = document.createElement("tr");
+                const isFri = item.day.toUpperCase().includes("FRIDAY");
+                if (isFri) tr.classList.add("fri-row");
+
+                const dayCell = document.createElement("td");
+                const badge = document.createElement("span");
+                badge.className = isFri ? "day-badge fri" : "day-badge";
+                badge.textContent = item.day;
+                dayCell.appendChild(badge);
+                tr.appendChild(dayCell);
+
+                item.slots.forEach((slot, sIndex) => {
+                    const td = document.createElement("td");
+                    const stack = document.createElement("div");
+                    stack.className = "cell-stack";
+
+                    const tBox = document.createElement("span");
+                    tBox.className = (sIndex === 2) ? "time-box break-slot" : "time-box";
+                    tBox.textContent = slot.time;
+                    tBox.contentEditable = canEdit ? "true" : "false";
+                    tBox.dataset.r = rIndex;
+                    tBox.dataset.s = sIndex;
+                    stack.appendChild(tBox);
+
+                    const tag = document.createElement("span");
+                    const isLong = slot.kind === "LONG BELL";
+                    tag.className = isLong ? "bell-kind long" : "bell-kind normal";
+                    tag.textContent = slot.kind;
+                    stack.appendChild(tag);
+
+                    td.appendChild(stack);
+                    tr.appendChild(td);
+                });
+
+                gridBody.appendChild(tr);
+            });
+
+            modeBadge.textContent = canEdit ? "Editing Mode (Click time to edit)" : "View Mode";
+            editBtn.style.display = canEdit ? "none" : "inline-block";
+            saveBtn.style.display = canEdit ? "inline-block" : "none";
+        }
+
+        editBtn.addEventListener("click", () => drawGrid(true));
+
+        saveBtn.addEventListener("click", () => {
+            const rows = readData();
+            gridBody.querySelectorAll(".time-box[data-r]").forEach((el) => {
+                const r = Number(el.dataset.r);
+                const s = Number(el.dataset.s);
+                if (rows[r] && rows[r].slots[s]) {
+                    rows[r].slots[s].time = el.textContent.trim();
+                }
+            });
+            localStorage.setItem(DATA_KEY, JSON.stringify(rows));
+            drawGrid(false);
+        });
+
+        resetBtn.addEventListener("click", () => {
+            localStorage.removeItem(DATA_KEY);
+            drawGrid(false);
+        });
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("liveTime").textContent = now.toLocaleTimeString("en-IN");
+            document.getElementById("liveDate").textContent = now.toLocaleDateString("en-IN", {
+                weekday: "long",
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            });
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+        drawGrid(false);
+    </script>
+</body>
+</html>

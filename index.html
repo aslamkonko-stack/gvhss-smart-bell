@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GVHSS Meppayur — Smart Bell Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+    <div class="login-shell melt-box">
+        <div class="login-banner">
+            <div class="live-pill">
+                <span class="dot-live"></span>
+                <span id="frontClock">--:--:--</span>
+            </div>
+
+            <div>
+                <h1>GVHSS MEPPAYUR</h1>
+                <p>Kozhikode, Kerala • Smart Bell Automation System</p>
+            </div>
+
+            <div class="quote-strip">
+                "Punctuality shapes discipline; every bell marks a fresh learning moment."
+            </div>
+        </div>
+
+        <div class="login-panel">
+            <h2>Admin Sign In</h2>
+            <p class="login-sub">Sign in to open the timetable dashboard.</p>
+
+            <form id="loginForm">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+
+                <div id="errMsg" class="err-msg"></div>
+
+                <button type="submit" class="btn-go">Login to Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_BG = "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80";
+        const savedBg = localStorage.getItem("gvhss_bg_photo_v2");
+        document.documentElement.style.setProperty("--bg-photo", `url("${(savedBg && savedBg.trim()) ? savedBg.trim() : DEFAULT_BG}")`);
+
+        function tickClock() {
+            document.getElementById("frontClock").textContent = new Date().toLocaleTimeString("en-IN");
+        }
+        setInterval(tickClock, 1000);
+        tickClock();
+
+        document.getElementById("loginForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const u = document.getElementById("username").value.trim();
+            const p = document.getElementById("password").value.trim();
+            const err = document.getElementById("errMsg");
+
+            if (u === "GVHSSMeppayur" && p === "VHSE123") {
+                window.location.href = "dashboard.html";
+            } else {
+                err.textContent = "Invalid username or password.";
+            }
+        });
+    </script>
+</body>
+</html>
